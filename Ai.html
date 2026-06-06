@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #fdf2f8;
+      color: #111;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .chat-box {
+      width: 100%;
+      max-width: 700px;
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      height: 90vh;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+    .msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      max-width: 80%;
+      line-height: 1.4;
+    }
+    .user {
+      background: #e0f2fe;
+      margin-left: auto;
+    }
+    .assistant {
+      background: #fce7f3;
+      border: 1px solid #f9a8d4;
+    }
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      font-size: 1rem;
+    }
+    button {
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: none;
+      background: #f472b6;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-box">
+  <div class="messages" id="messages">
+    <div class="msg assistant">Hey! I’m your AI assistant. What do you want to build today?</div>
+  </div>
+
+  <div class="input-area">
+    <input id="input" placeholder="Type a message…" />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+  const API_KEY = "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";
+
+  const messagesEl = document.getElementById("messages");
+  const inputEl = document.getElementById("input");
+
+  function addMessage(text, role) {
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+
+    addMessage(text, "user");
+    inputEl.value = "";
+
+    addMessage("Typing…", "assistant");
+    const typingEl = messagesEl.lastChild;
+
+    const payload = {
+      model: "llama3-8b-8192",
+      messages: [
+        { role: "system", content: "You are a helpful AI assistant." },
+        { role: "user", content: text }
+      ]
+    };
+
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + API_KEY
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content || "Error: No response";
+
+    typingEl.remove();
+    addMessage(reply, "assistant");
+  }
+
+  inputEl.addEventListener("keydown", e => {
+    if (e.key === "Enter") sendMessage();
+  });
+</script>
+
+</body>
+</html>
